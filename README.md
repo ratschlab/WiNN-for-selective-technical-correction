@@ -2,6 +2,8 @@
 
 This repository contains the code, numerical results, figure source data, compiled figures and matching main/supplementary LaTeX sources for the manuscript *WiNN enables selective correction of run-order drift and batch effects in metabolomics data*. All results use **WiNN 0.1.6**, which is available from [CRAN](https://CRAN.R-project.org/package=winn) (`install.packages("winn")`) and is bundled here as `package/winn_0.1.6.tar.gz`. The current publication bundle is in [`manuscript/`](manuscript/), including chronology-preserving QC-RFSC fits, completed empirical uncertainty, paired gating comparisons and sample-matching results. Its exact numerical sources and file hashes are defined by `publication_manifest.csv` and the manifests under `manuscript/generated/review_validation/`, and are checked with `make validate-results`. Historical benchmark revisions remain available through the provenance links below.
 
+The December manuscript and analysis are released together under the tag [`manuscript-2026-12-08`](https://github.com/ratschlab/WiNN-for-technical-correction/tree/manuscript-2026-12-08). The manuscript, supplement, vector figures and source tables are in [`manuscript/`](manuscript/).
+
 The primary configuration is called **WiNN**. The supplementary configurations, **WiNN (QC-tuned)** and **WiNN (inferred segments)**, use QC-based tuning or inferred acquisition segments and are identified where a comparison requires that distinction. Stable internal method identifiers (`winn_fixed_no_qc`, `winn_auto_qc`, `winn_auto_batch_qc`) are preserved so that analysis records remain joinable.
 
 ## WiNN 0.1.6 results
@@ -47,9 +49,11 @@ The current manuscript includes the completed comparator uncertainty, paired gat
 
 `publication_manifest.csv` records the byte count and SHA-256 of every public repository file other than itself. The original task manifests and aggregation code under `analysis/` remain available as execution infrastructure; the commands below are the publication workflow.
 
-Detailed selection-test limits and the separate permutation-calibration comparison are in Supplementary Methods S10 and Figure S11, with numerical calibration results and the modest gating benefit summarized in the main text. The experimental permutation-calibration alternative was not applied to the correction benchmarks.
+Supplementary Methods S10 and Figure S11 report the selection-test calibration experiments. All correction benchmarks use the WiNN 0.1.6 selection rule.
 
-The Figure 2E–F confounding design is documented in [`analysis/figure2_confounding/README.md`](analysis/figure2_confounding/README.md). It changes phenotype allocation and biological-preservation endpoints while keeping WiNN 0.1.6 and the technical-artifact generator fixed. In the current release, Figure 2A displays paired gating differences and panels B–D include the chronological QC-RFSC refits. Panels E–F retain their validated numerical inputs and figure hashes.
+Figure 2A reports the percentage reduction in ground-truth RMSE from selective correction. Each seed contributes 100 × (forced RMSE − selective RMSE) / forced RMSE. Figure 2B–D includes the chronological QC-RFSC results. Figure 2E–F varies phenotype allocation with fixed technical artifacts. The separate partial-overlap simulation appears in Supplementary Figure S5. [Figure 2E–F design](analysis/figure2_confounding/README.md)
+
+Figure 3 groups the two BatchCorr panels first (A–B), followed by the clinical cohort (C–D). The clinical primary QC CV uses 38 masked NIST1950 reference pairs. Supplementary Figure S4C evaluates rotating subsets of pooled QC pairs. Figure 4 presents batch and biological group associations in the leading PCs. Metric axes in Figures 2–4 indicate the favorable direction where one is defined.
 
 Matched-feature effects and cross-batch agreement are summarized in main Results Section 3.4. Figure S7 uses the validated WiNN 0.1.6 fold-level table; `python3 manuscript/scripts/audit_supplement_finalization.py` checks all 408 plotted fold records against that archive. The current main and supplementary panels additionally incorporate the completed QC-RFSC analyses and endpoint-label revisions; they are regenerated from their committed source tables.
 
@@ -100,7 +104,7 @@ The `.sbatch` files document the job commands and resource requests used on Eule
 Rscript analysis/test_qcrfsc_public_wrapper.R
 
 # One empirical dataset; repeat for mtbls79, batchcorr_set1, sacurine and waveica.
-Rscript manuscript/scripts/benchmark_revision/run_qcrfsc_revision.R \
+Rscript manuscript/scripts/benchmark_revision/run_chronological_empirical_qcrfsc.R \
   --dataset=sacurine --input-root=results/revision_inputs --output-root=results/revised_rfsc
 Rscript manuscript/scripts/benchmark_revision/evaluate_empirical_qcrfsc_revision.R \
   --dataset=sacurine --input-root=results/revision_inputs \
@@ -119,6 +123,37 @@ Rscript manuscript/scripts/targeted_validation/verify_null_gate_calibration.R
 ```
 
 The regression baseline and biological endpoint commands are documented in [`manuscript/scripts/nearest_baseline/README.md`](manuscript/scripts/nearest_baseline/README.md), and the RFSC revision protocol and integration checks in [`manuscript/scripts/benchmark_revision/README.md`](manuscript/scripts/benchmark_revision/README.md). The baseline scripts accept `--reuse-baselines-from` and `--reuse-baseline-rows` to reuse WiNN-independent baseline rows. Fresh evaluations should be written into separate output directories; do not substitute new matrix results into existing uncertainty intervals.
+
+## Reproduce the variance represented by the first five PCs
+
+Supplementary Methods S4 reports the fraction of total variance in the standardized log-intensity matrix captured by the first five principal components. The empirical source table covers nine outputs across seven analysis matrices in five datasets. The simulation source table covers raw data, primary WiNN and chronological QC-RFSC across ten seeds. Each row includes the corresponding variance-weighted association with batch or a biological variable. [Empirical source data](manuscript/figures/source_data/empirical_pc_variance_coverage.csv) · [Simulation source data](manuscript/figures/source_data/simulation_pc_variance_coverage.csv)
+
+Run the following from the repository root with R, `digest` and the dependencies in the environment section. For raw and primary WiNN simulation results, the script accepts the canonical simulation bundles directly. The checkout includes SIM01. `make simulations` generates SIM02–SIM10 from the recorded seeds. Primary WiNN uses the bundled version 0.1.6.
+
+```sh
+make install-winn
+export R_LIBS_USER="$PWD/Rlib"
+make simulations
+Rscript manuscript/scripts/report_pc_variance.R --datasets=simulation \
+  --methods=raw,winn_fixed_no_qc --output=results/pc_coverage/simulation.csv
+```
+
+For QC-RFSC, first run the chronological simulation fit described above for each seed. Supply the directory containing `SIM01/corrected_training_qc_abundance.rds` through `SIM10/corrected_training_qc_abundance.rds`. To reproduce raw and primary WiNN results for the four public empirical datasets, prepare their inputs as described under **Environment and public inputs**.
+
+```sh
+Rscript manuscript/scripts/report_pc_variance.R --datasets=simulation --methods=qc_rfsc \
+  --rfsc-root=results/revised_simulation_rfsc --output=results/pc_coverage/simulation_rfsc.csv
+Rscript manuscript/scripts/report_pc_variance.R --datasets=public --methods=raw,winn_fixed_no_qc \
+  --input-root=results/revision_inputs --output=results/pc_coverage/public.csv
+```
+
+To reproduce all nine empirical outputs, supply the primary benchmark matrices under `<matrix-root>/<dataset>/<method_id>/corrected_matrix.rds` and the chronological QC-RFSC matrices under `<rfsc-root>/<dataset>/corrected_training_qc_abundance.rds`. These are local products of the fitting commands above. `--datasets=public` selects the four public empirical datasets. `--datasets=empirical` adds the clinical cohort and requires its authorized pair-level input and fitted matrices. The published CSV includes the aggregate clinical percentages. When a matrix is loaded from disk, the script records its SHA-256. For empirical raw and primary WiNN calculated directly from the prepared input, this field is empty.
+
+```sh
+Rscript manuscript/scripts/report_pc_variance.R --datasets=public --methods=all \
+  --input-root=results/revision_inputs --matrix-root=results/primary \
+  --rfsc-root=results/revised_rfsc --output=results/pc_coverage/public_all_methods.csv
+```
 
 ## Reproduce the supplementary tables
 

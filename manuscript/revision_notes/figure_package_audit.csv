@@ -113,10 +113,10 @@ current displayed endpoint terminology,figures/main_panels/F2F_empirical_fdr.pdf
 no obsolete displayed method label,figures/main_panels/F2F_empirical_fdr.pdf,True,1 pages; 0 obsolete labels
 current displayed endpoint terminology,figures/main_panels/F3A_batchcorr_qc_cv_vs_run_order_deviance.pdf,True,
 no obsolete displayed method label,figures/main_panels/F3A_batchcorr_qc_cv_vs_run_order_deviance.pdf,True,1 pages; 0 obsolete labels
-current displayed endpoint terminology,figures/main_panels/F3B_clinical_qc_cv_vs_run_order_deviance.pdf,True,
-no obsolete displayed method label,figures/main_panels/F3B_clinical_qc_cv_vs_run_order_deviance.pdf,True,1 pages; 0 obsolete labels
-current displayed endpoint terminology,figures/main_panels/F3C_batchcorr_batch_variance_vs_replicate_icc.pdf,True,
-no obsolete displayed method label,figures/main_panels/F3C_batchcorr_batch_variance_vs_replicate_icc.pdf,True,1 pages; 0 obsolete labels
+current displayed endpoint terminology,figures/main_panels/F3B_batchcorr_batch_variance_vs_replicate_icc.pdf,True,
+no obsolete displayed method label,figures/main_panels/F3B_batchcorr_batch_variance_vs_replicate_icc.pdf,True,1 pages; 0 obsolete labels
+current displayed endpoint terminology,figures/main_panels/F3C_clinical_qc_cv_vs_run_order_deviance.pdf,True,
+no obsolete displayed method label,figures/main_panels/F3C_clinical_qc_cv_vs_run_order_deviance.pdf,True,1 pages; 0 obsolete labels
 current displayed endpoint terminology,figures/main_panels/F3D_clinical_plate_variance_vs_replicate_icc.pdf,True,
 no obsolete displayed method label,figures/main_panels/F3D_clinical_plate_variance_vs_replicate_icc.pdf,True,1 pages; 0 obsolete labels
 current displayed endpoint terminology,figures/main_panels/F4A_waveica_batch_vs_group.pdf,True,
@@ -250,8 +250,8 @@ no obsolete source-data display label,figures/source_data/F2D_truth_sample_profi
 no obsolete source-data display label,figures/source_data/F2E_median_attenuation_ratio_clean_responsive.csv,True,21 rows; 0 obsolete labels
 no obsolete source-data display label,figures/source_data/F2F_empirical_fdr.csv,True,42 rows; 0 obsolete labels
 no obsolete source-data display label,figures/source_data/F3A_batchcorr_qc_cv_vs_run_order_deviance.csv,True,7 rows; 0 obsolete labels
-no obsolete source-data display label,figures/source_data/F3B_clinical_qc_cv_vs_run_order_deviance.csv,True,7 rows; 0 obsolete labels
-no obsolete source-data display label,figures/source_data/F3C_batchcorr_batch_variance_vs_replicate_icc.csv,True,7 rows; 0 obsolete labels
+no obsolete source-data display label,figures/source_data/F3B_batchcorr_batch_variance_vs_replicate_icc.csv,True,7 rows; 0 obsolete labels
+no obsolete source-data display label,figures/source_data/F3C_clinical_qc_cv_vs_run_order_deviance.csv,True,7 rows; 0 obsolete labels
 no obsolete source-data display label,figures/source_data/F3D_clinical_plate_variance_vs_replicate_icc.csv,True,7 rows; 0 obsolete labels
 no obsolete source-data display label,figures/source_data/F4A_waveica_batch_vs_group.csv,True,7 rows; 0 obsolete labels
 no obsolete source-data display label,figures/source_data/F4B_mtbls79_batch_vs_group.csv,True,7 rows; 0 obsolete labels
@@ -315,6 +315,8 @@ no obsolete source-data display label,figures/source_data/S9C_batch_r2_clinical_
 no obsolete source-data display label,figures/source_data/S9D_batch_r2_batchcorr_set1.csv,True,5 rows; 0 obsolete labels
 no obsolete source-data display label,figures/source_data/S9E_batch_r2_sacurine.csv,True,5 rows; 0 obsolete labels
 no obsolete source-data display label,figures/source_data/S9F_batch_r2_waveica.csv,True,5 rows; 0 obsolete labels
+no obsolete source-data display label,figures/source_data/empirical_pc_variance_coverage.csv,True,90 rows; 0 obsolete labels
+no obsolete source-data display label,figures/source_data/simulation_pc_variance_coverage.csv,True,30 rows; 0 obsolete labels
 PNG has provenance entry,figures/supplementary_panels/S10A_sacurine_age_weighted_pc_r2.png,True,
 PNG source PDF unchanged,figures/supplementary_panels/S10A_sacurine_age_weighted_pc_r2.png,True,
 PNG bytes match rendered preview,figures/supplementary_panels/S10A_sacurine_age_weighted_pc_r2.png,True,

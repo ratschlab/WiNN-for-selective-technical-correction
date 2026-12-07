@@ -9,6 +9,7 @@ from pathlib import Path
 import csv
 import hashlib
 from pypdf import PageObject, PdfReader, PdfWriter, Transformation
+from assemble_supplementary_figures import assemble_atlas
 
 ROOT = Path(__file__).resolve().parents[1]
 FIGURES = ROOT / 'figures'
@@ -21,8 +22,8 @@ SPECS = [
         'F2C_truth_metabolite_profile_icc_mean.pdf', 'F2D_truth_sample_profile_pearson_mean.pdf',
         'F2E_median_attenuation_ratio_clean_responsive.pdf', 'F2F_empirical_fdr.pdf']),
     ('F3_replicates.pdf', [
-        'F3A_batchcorr_qc_cv_vs_run_order_deviance.pdf', 'F3B_clinical_qc_cv_vs_run_order_deviance.pdf',
-        'F3C_batchcorr_batch_variance_vs_replicate_icc.pdf', 'F3D_clinical_plate_variance_vs_replicate_icc.pdf']),
+        'F3A_batchcorr_qc_cv_vs_run_order_deviance.pdf', 'F3B_batchcorr_batch_variance_vs_replicate_icc.pdf',
+        'F3C_clinical_qc_cv_vs_run_order_deviance.pdf', 'F3D_clinical_plate_variance_vs_replicate_icc.pdf']),
     ('F4_biological_structure.pdf', [
         'F4A_waveica_batch_vs_group.pdf', 'F4B_mtbls79_batch_vs_group.pdf']),
 ]
@@ -62,4 +63,6 @@ with (ROOT / 'generated/main_figure_assembly_manifest.csv').open('w', newline=''
     writer = csv.DictWriter(stream, fieldnames=list(manifest[0]))
     writer.writeheader()
     writer.writerows(manifest)
+supplementary_figures = [FIGURES / 'compiled_supplementary' / f'Figure_S{n}.pdf' for n in range(1, 12)]
+assemble_atlas(supplementary_figures)
 print('Assembled F2-F4 and the four-page main-figure bundle without rasterization.')

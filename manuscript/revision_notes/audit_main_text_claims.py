@@ -4,12 +4,12 @@
 Each check recomputes the displayed value from a CSV and requires the formatted token to
 appear in the main-text paragraph that starts the claim. Run from the manuscript directory:
 
-  python3 revision_notes/audit_main_text_claims.py [--derivative-root=<frozen derivative results>]
+  python3 revision_notes/audit_main_text_claims.py
 
 All input CSVs needed for the current main-text claims are bundled with the manuscript.
 """
 import csv
-import sys
+from statistics import mean, median, stdev
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,15 +45,13 @@ def check(claim, anchor, token):
 
 
 ABS = "\\textbf{Results:}"
-SIM = "Across ten paired simulations"
-PC = "The confounding experiment showed"
-BC = "BatchCorr tested whether"
-CL = "The internal clinical FIA-MS cohort provided"
-WV = "WaveICA had strong batch"
-MT = "MTBLS79 provided a known cow-sheep"
+SIM = "Ground-truth RMSE fell"
+PC = "With randomized labels"
+BC = "BatchCorr contains repeated measurements"
+CL = "The clinical cohort provided cross-plate replicates"
+WV = "WaveICA has strong batch separation"
+MT = "MTBLS79 provided a strong"
 AB = "We examined each correction step"
-DI = "This is important because correction"
-RT = "WiNN was approximately"
 
 # Simulation benchmark (ten-seed means)
 s4 = read(DATA / "table_s4_simulation.csv")
@@ -101,12 +99,11 @@ check("Artifact-free sensitivity text",PC,"1.000")
 checks.append(("No main-text selection-limit subsection", "supplement only", "\\subsection{Limits of the selection test and preprocessing}" not in text))
 
 # Repeated-identity datasets (Figure 3 source data)
-for stem, anchor, cv_label in (("F3A_batchcorr_qc_cv_vs_run_order_deviance", BC, None), ("F3B_clinical_qc_cv_vs_run_order_deviance", CL, None)):
+for stem, anchor, cv_label in (("F3A_batchcorr_qc_cv_vs_run_order_deviance", BC, None), ("F3C_clinical_qc_cv_vs_run_order_deviance", CL, None)):
     rows = read(SRC / f"{stem}.csv")
     for method in ("raw", "winn_fixed_no_qc"):
         r = one(rows, method_id=method)
-        vals = list(r.values())
-        cv_value, gam_value = float(vals[8]), float(vals[10]) * 100
+        cv_value, gam_value = float(r["qc_cv"]), float(r["residual_run_order_gam_deviance_percent"])
         batch_value = float(r["point_estimate_batch_weighted_pc_r2_categorical"]) * 100
         icc = float(r["point_estimate_genuine_replicate_icc_median"])
         check(f"{stem} {method} CV", anchor, f"{cv_value:.2f}\\%")
@@ -115,11 +112,18 @@ for stem, anchor, cv_label in (("F3A_batchcorr_qc_cv_vs_run_order_deviance", BC,
         check(f"{stem} {method} batch", anchor, f"{batch_value:.{digits}f}\\%")
         check(f"{stem} {method} ICC", anchor, f"{icc:.3f}" if "batchcorr" in stem else f"{icc:.4f}")
 ret = read(VAL / "frozen_identity_retrieval_estimates.csv")
+main_table = (ROOT / "generated/main_matching_table.tex").read_text().splitlines()
+assert r"\input{generated/main_matching_table.tex}" in text
 for dataset, anchor, methods in (("batchcorr_set1", BC, ("raw", "winn_fixed_no_qc", "combat", "qc_rlsc")),
                                  ("clinical_fiams", CL, ("raw", "winn_fixed_no_qc", "tiger"))):
     for method in methods:
         r = one(ret, dataset=dataset, metric="cross_batch_top1_accuracy", method_id=method)
-        check(f"Retrieval {dataset} {method}", anchor, f"{float(r['point_estimate']) * 100:.1f}\\%")
+        label = {"raw": "Raw", "winn_fixed_no_qc": "WiNN", "combat": "ComBat", "qc_rlsc": "QC-RLSC", "tiger": "TIGER"}[method]
+        lines = [line.split(" & ") for line in main_table if line.startswith(label + " & ")]
+        assert len(lines) == 1
+        column = 1 if dataset == "batchcorr_set1" else 2
+        value = f"{float(r['point_estimate']) * 100:.1f}"
+        checks.append((f"Retrieval {dataset} {method}", value, lines[0][column].split()[0] == value))
         if method in ("raw", "winn_fixed_no_qc"):
             check(f"Abstract retrieval {dataset} {method}", ABS, f"{float(r['point_estimate']) * 100:.1f}\\%")
 
@@ -138,8 +142,46 @@ for method in ("Raw", "WiNN"):
     check(f"MTBLS79 discoveries {method}", MT, f"{int(row['Significant']):,}")
 check("MTBLS79 tested features", MT, f"{int(row['Tested']):,}")
 
+# Recomputed five-PC coverage uses the same study units and association metric
+# as the corresponding published axis, including MTBLS79's two distinct PCAs.
+coverage = read(SRC / "empirical_pc_variance_coverage.csv")
+panels = {
+    "batchcorr_set1": "F3B_batchcorr_batch_variance_vs_replicate_icc.csv",
+    "clinical_fiams": "F3D_clinical_plate_variance_vs_replicate_icc.csv",
+    "waveica": "F4A_waveica_batch_vs_group.csv",
+    "mtbls79": "F4B_mtbls79_batch_vs_group.csv",
+}
+for dataset, metric, anchor in [
+    ("batchcorr_set1", "batch_weighted_pc_r2_categorical", r"\label{fig:replicates}"),
+    ("clinical_fiams", "batch_weighted_pc_r2_categorical", r"\label{fig:replicates}"),
+    ("waveica", "batch_weighted_pc_r2_categorical", r"\label{fig:public-biology}"),
+    ("mtbls79", "batch_weighted_pc_r2_categorical", r"\label{fig:public-biology}"),
+    ("mtbls79", "biological_weighted_pc_r2", r"\label{fig:public-biology}"),
+]:
+    for method in ("raw", "winn_fixed_no_qc"):
+        r = one(coverage, dataset=dataset, metric=metric, method_id=method)
+        frozen = one(read(SRC / panels[dataset]), method_id=method)
+        assert abs(float(r["weighted_pc_r2"]) - float(frozen["point_estimate_" + metric])) < 1e-8
+        check(f"PC coverage {dataset} {metric} {method}", anchor, f"{float(r['pc1_to_5_variance_percent']):.1f}\\%")
+
+# Include the validated QC-RFSC adapter, which is archived separately from
+# the six older method outputs. Evaluate the exact clinical comparator set.
+rfsc = read(DATA / "table_s26_qcrfsc_empirical.csv")
+for dataset, table, expected in (
+    ("mtbls79", "table_s5_mtbls79", "TIGER"),
+    ("batchcorr_set1", "table_s6_batchcorr", "TIGER"),
+    ("clinical_fiams", "table_s7_clinical", "WiNN"),
+    ("sacurine", "table_s8_sacurine", "TIGER"),
+    ("waveica", "table_s9_waveica", "TIGER"),
+):
+    values = {r["Method"]: float(r["QC CV"]) for r in read(DATA / (table + ".csv"))
+              if r["Method"] in {"WiNN", "ComBat", "QC-RLSC", "TIGER", "SERRF"}}
+    values["QC-RFSC"] = float(one(rfsc, dataset_key=dataset)["qcrfsc_cv_percent"])
+    assert len(values) == 6
+    checks.append((f"Lowest primary-method held-out QC CV {dataset}", expected,
+                   all(values[expected] < v for m, v in values.items() if m != expected)))
+
 # Feature-level results promoted from the supplement; no analysis was refitted.
-from statistics import median
 fx = read(VAL / "paired_feature_effects_descriptive.csv")
 folds = read(DATA / "table_s12_lobo_fold_level.csv")
 for dataset, endpoint in (("mtbls79", "cow_vs_sheep"), ("waveica", "biological_group"),
@@ -147,13 +189,13 @@ for dataset, endpoint in (("mtbls79", "cow_vs_sheep"), ("waveica", "biological_g
     row = one(fx, dataset_key=dataset, endpoint=endpoint, method_id="winn_fixed_no_qc")
     for field in ("slope_through_origin_vs_raw", "sign_concordance_vs_raw"):
         check(f"Matched effects {dataset} {endpoint} {field}",
-              "We compared biological effects for the same features", f"{float(row[field]):.3f}")
+              "Through-origin slopes", f"{float(row[field]):.3f}")
     for method in ("raw", "winn_fixed_no_qc"):
         values = [float(r["bootstrap_mean"]) for r in folds if r["dataset_key"] == dataset
                   and r["endpoint"] == endpoint and r["method_id"] == method and r["metric"] == "pearson"]
         assert len(values) == {"mtbls79": 8, "waveica": 3, "sacurine": 2}[dataset]
         check(f"Cross-batch Pearson {dataset} {endpoint} {method}",
-              "We also compared feature effects estimated", f"{median(values):.3f}")
+              "Median fold-specific bootstrap mean", f"{median(values):.3f}")
 
 # Ablations
 s15 = {(r["Dataset"], r["Policy"], r["Metric"]): float(r["Value"]) for r in read(DATA / "table_s15_selective_forced.csv")}
@@ -161,8 +203,29 @@ datasets = sorted({k[0] for k in s15})
 up = [d for d in datasets if s15[(d, "forced drift / selective batch", "held-out QC CV")] > s15[(d, "selective drift / selective batch", "held-out QC CV")]]
 checks.append(("Forced drift raises CV in four datasets", "four of six", len(up) == 4 and set(datasets) - set(up) == {"BatchCorr Set 1", "Sacurine"}))
 f2a = read(SRC / "F2A_selective_forced_truth_rmse.csv")
-check("Selective RMSE", AB, f"{float(one([r for r in f2a if r['seed_id'] == 'SIM01'], policy='Selective')['method_mean']):.4f}")
-check("Forced drift RMSE", AB, f"{float(one([r for r in f2a if r['seed_id'] == 'SIM01'], policy='Force drift')['method_mean']):.4f}")
+# Use the four frozen policy runs per seed, independently of the figure export.
+inputs = read(ROOT / "generated/revision_panel_inputs/selective_forced_truth_rmse.csv")
+assert len(inputs) == 40
+for policy in ("G_AS", "G_SA", "G_AA"):
+    percent = []
+    for i in range(1, 11):
+        seed_id = f"SIM{i:02d}"
+        selective = float(one(inputs, seed_id=seed_id, method_id="G_SS")["value"])
+        forced = float(one(inputs, seed_id=seed_id, method_id=policy)["value"])
+        relative = 100 * (forced - selective) / forced
+        plotted = float(one(f2a, seed_id=seed_id, method_id=policy)["percent_reduction"])
+        assert abs(relative - plotted) < 1e-10 and relative > 0
+        percent.append(relative)
+    # Two-sided 95% Student t critical value for 9 degrees of freedom.
+    margin = 2.2621571628540993 * stdev(percent) / len(percent)**0.5
+    summary = one(read(ROOT / "generated/final_review_gating_matching/paired_gate_rmse_summary.csv"), method_id=policy)
+    for field, value in (("mean_percent_reduction", mean(percent)), ("percent_ci_lower", mean(percent)-margin),
+                         ("percent_ci_upper", mean(percent)+margin)):
+        checks.append((f"Figure 2A {policy} {field}", str(value), abs(value-float(summary[field])) < 1e-10))
+    if policy == "G_AS":
+        check("Forced drift percent RMSE reduction", SIM, f"{mean(percent):.2f}\\%")
+        check("Forced drift percent RMSE confidence interval", SIM,
+              f"{mean(percent)-margin:.2f}--{mean(percent)+margin:.2f}\\%")
 s10 = read(DATA / "table_s10_runtime_retention.csv")
 frac = [int(r["Batch features"]) / int(r["Features"]) * 100 for r in s10 if r["Method"] == "WiNN"]
 check("Batch selection min", AB, f"{min(frac):.1f}")

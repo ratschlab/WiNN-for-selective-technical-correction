@@ -49,13 +49,13 @@ Stage recovery rare_subgroup mad_only,supplementary.tex,0.319,generated/review_v
 Stage recovery rare_subgroup pqn_only,supplementary.tex,0.991,generated/review_validation/preparation_biology_summary.csv,0.990644227919858,True
 Stage recovery broad_coordinated mad_only,supplementary.tex,0.778,generated/review_validation/preparation_biology_summary.csv,0.777871432811463,True
 Stage recovery broad_coordinated pqn_only,supplementary.tex,0.711,generated/review_validation/preparation_biology_summary.csv,0.710619538847181,True
-Query-weighted retrieval batchcorr_set1 raw,main.tex,46.3\%,generated/review_validation/frozen_identity_retrieval_estimates.csv,0.463203463203463,True
+Query-weighted retrieval batchcorr_set1 raw,generated/main_matching_table.tex,46.3,generated/review_validation/frozen_identity_retrieval_estimates.csv,0.463203463203463,True
 Supplement retrieval batchcorr_set1 raw,supplementary.tex,0.4632,generated/review_validation/frozen_identity_retrieval_estimates.csv,0.463203463203463,True
-Query-weighted retrieval batchcorr_set1 winn_fixed_no_qc,main.tex,71.1\%,generated/review_validation/frozen_identity_retrieval_estimates.csv,0.711399711399711,True
+Query-weighted retrieval batchcorr_set1 winn_fixed_no_qc,generated/main_matching_table.tex,71.1,generated/review_validation/frozen_identity_retrieval_estimates.csv,0.711399711399711,True
 Supplement retrieval batchcorr_set1 winn_fixed_no_qc,supplementary.tex,0.7114,generated/review_validation/frozen_identity_retrieval_estimates.csv,0.711399711399711,True
-Query-weighted retrieval clinical_fiams raw,main.tex,75.2\%,generated/review_validation/frozen_identity_retrieval_estimates.csv,0.751865671641791,True
+Query-weighted retrieval clinical_fiams raw,generated/main_matching_table.tex,75.2,generated/review_validation/frozen_identity_retrieval_estimates.csv,0.751865671641791,True
 Supplement retrieval clinical_fiams raw,supplementary.tex,0.7519,generated/review_validation/frozen_identity_retrieval_estimates.csv,0.751865671641791,True
-Query-weighted retrieval clinical_fiams winn_fixed_no_qc,main.tex,86.6\%,generated/review_validation/frozen_identity_retrieval_estimates.csv,0.865671641791045,True
+Query-weighted retrieval clinical_fiams winn_fixed_no_qc,generated/main_matching_table.tex,86.6,generated/review_validation/frozen_identity_retrieval_estimates.csv,0.865671641791045,True
 Supplement retrieval clinical_fiams winn_fixed_no_qc,supplementary.tex,0.8657,generated/review_validation/frozen_identity_retrieval_estimates.csv,0.865671641791045,True
 Frozen paired retrieval delta batchcorr_set1 point_direction_normalized_difference,supplementary.tex,0.2482,generated/review_validation/frozen_identity_retrieval_paired_differences.csv,0.248196248196248,True
 Frozen paired retrieval delta batchcorr_set1 ci_lower,supplementary.tex,0.2049,generated/review_validation/frozen_identity_retrieval_paired_differences.csv,0.204941860465116,True
@@ -308,10 +308,10 @@ S6I winn_fixed_no_qc null_q999,figures/source_data/S6I_permutation_sacurine_gend
 S6I winn_fixed_no_qc null_max,figures/source_data/S6I_permutation_sacurine_gender.csv,29,generated/revision_panel_inputs/permutation_null.csv.gz,29,True
 S6I winn_fixed_no_qc empirical_p,figures/source_data/S6I_permutation_sacurine_gender.csv,0.0005998800239952009,generated/revision_panel_inputs/permutation_null.csv.gz,0.0005998800239952009,True
 S6I winn_fixed_no_qc permutations,figures/source_data/S6I_permutation_sacurine_gender.csv,5000,generated/revision_panel_inputs/permutation_null.csv.gz,5000,True
-Supplement completed RFSC simulation heldout_qc_cv_mean,supplementary.tex,15.92,generated/review_validation/qcrfsc_completed_simulation_summary.csv,15.91619282340851,True
-Supplement completed RFSC simulation truth_log1p_rmse,supplementary.tex,0.1290,generated/review_validation/qcrfsc_completed_simulation_summary.csv,0.128985194899057,True
-Supplement completed RFSC simulation truth_metabolite_profile_icc_mean,supplementary.tex,0.8509,generated/review_validation/qcrfsc_completed_simulation_summary.csv,0.8509151619611572,True
-Supplement completed RFSC simulation truth_sample_profile_pearson_mean,supplementary.tex,0.8229,generated/review_validation/qcrfsc_completed_simulation_summary.csv,0.8229365227490864,True
+Supplement completed RFSC simulation heldout_qc_cv_mean,supplementary.tex,15.90,generated/review_validation/qcrfsc_completed_simulation_summary.csv,15.89673400901804,True
+Supplement completed RFSC simulation truth_log1p_rmse,supplementary.tex,0.1287,generated/review_validation/qcrfsc_completed_simulation_summary.csv,0.1286888715963937,True
+Supplement completed RFSC simulation truth_metabolite_profile_icc_mean,supplementary.tex,0.8512,generated/review_validation/qcrfsc_completed_simulation_summary.csv,0.851172212211246,True
+Supplement completed RFSC simulation truth_sample_profile_pearson_mean,supplementary.tex,0.8237,generated/review_validation/qcrfsc_completed_simulation_summary.csv,0.8236742986496366,True
 Completed RFSC precision mtbls79 raw_cv_percent,supplementary.tex,28.76\%,generated/review_validation/qcrfsc_completed_empirical_summary.csv,28.75722275311,True
 Completed RFSC precision mtbls79 qcrfsc_cv_percent,supplementary.tex,15.69\%,generated/review_validation/qcrfsc_completed_empirical_summary.csv,15.6881195296124,True
 S26 completed RFSC row mtbls79,generated/supplementary_tables/table_s26_qcrfsc_empirical.tex,28.757 & 15.688 & 14 & 2488,generated/review_validation/qcrfsc_completed_empirical_summary.csv,precision and retained-feature summaries,True
@@ -319,8 +319,8 @@ Completed RFSC precision batchcorr_set1 raw_cv_percent,supplementary.tex,66.57\%
 Completed RFSC precision batchcorr_set1 qcrfsc_cv_percent,supplementary.tex,42.92\%,generated/review_validation/qcrfsc_completed_empirical_summary.csv,42.9229903313747,True
 S26 completed RFSC row batchcorr_set1,generated/supplementary_tables/table_s26_qcrfsc_empirical.tex,66.570 & 42.923 & 37 & 199,generated/review_validation/qcrfsc_completed_empirical_summary.csv,precision and retained-feature summaries,True
 Completed RFSC precision clinical_fiams raw_cv_percent,supplementary.tex,16.59\%,generated/review_validation/qcrfsc_completed_empirical_summary.csv,16.5943872074111,True
-Completed RFSC precision clinical_fiams qcrfsc_cv_percent,supplementary.tex,16.88\%,generated/review_validation/qcrfsc_completed_empirical_summary.csv,16.8798209814971,True
-S26 completed RFSC row clinical_fiams,generated/supplementary_tables/table_s26_qcrfsc_empirical.tex,16.594 & 16.880 & 1 & 1594,generated/review_validation/qcrfsc_completed_empirical_summary.csv,precision and retained-feature summaries,True
+Completed RFSC precision clinical_fiams qcrfsc_cv_percent,supplementary.tex,16.91\%,generated/review_validation/qcrfsc_completed_empirical_summary.csv,16.906965807526,True
+S26 completed RFSC row clinical_fiams,generated/supplementary_tables/table_s26_qcrfsc_empirical.tex,16.594 & 16.907 & 1 & 1594,generated/review_validation/qcrfsc_completed_empirical_summary.csv,precision and retained-feature summaries,True
 Completed RFSC precision sacurine raw_cv_percent,supplementary.tex,32.60\%,generated/review_validation/qcrfsc_completed_empirical_summary.csv,32.5994242278841,True
 Completed RFSC precision sacurine qcrfsc_cv_percent,supplementary.tex,13.64\%,generated/review_validation/qcrfsc_completed_empirical_summary.csv,13.6442943562489,True
 S26 completed RFSC row sacurine,generated/supplementary_tables/table_s26_qcrfsc_empirical.tex,32.599 & 13.644 & 2 & 113,generated/review_validation/qcrfsc_completed_empirical_summary.csv,precision and retained-feature summaries,True

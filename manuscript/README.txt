@@ -36,5 +36,13 @@ Input hashes, method settings, finite-sample checks, aggregate bootstrap results
 and figure source CSVs are supplied under generated/ and figures/source_data/.
 Clinical raw measurements and identity maps are not included.
 
-Formatting guidance was checked on 22 November 2026:
+The public analysis release matching these sources is:
+https://github.com/ratschlab/WiNN-for-technical-correction/tree/manuscript-2026-12-08
+Its README gives installation, data preparation and regeneration commands.
+The CRAN record at https://CRAN.R-project.org/package=winn includes the
+version 0.1.6 manual, source, test suite and tutorial with simulated test data.
+Software Heritage also preserves the benchmarked source commit:
+https://archive.softwareheritage.org/swh:1:rev:50b72a4ae7fc4093c4c624ebd0fb512bff58fa7a
+
+Journal guidance on software and code availability:
 https://academic.oup.com/bioinformatics/pages/author-guidelines

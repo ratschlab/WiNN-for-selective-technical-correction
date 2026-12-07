@@ -157,7 +157,7 @@ simulation <- read_csv(simulation_file, show_col_types = FALSE) |>
 simulation_specs <- list(
   list("A", "heldout_qc_cv_mean", "QC CV", "Held-out QC CV (%)", "lower"),
   list("B", "truth_log1p_rmse", "Ground-truth RMSE", "Ground-truth RMSE", "lower"),
-  list("C", "truth_metabolite_profile_icc_mean", "Feature ICC(A,1)", "ICC(A,1) to ground truth", "higher"),
+  list("C", "truth_metabolite_profile_icc_mean", "Metabolite ICC(A,1)", "ICC(A,1) to ground truth", "higher"),
   list("D", "truth_sample_profile_pearson_mean", "Sample correlation", "Pearson r to ground truth", "higher")
 )
 
@@ -165,7 +165,7 @@ for (spec in simulation_specs[2:4]) {
   panel_id <- spec[[1]]
   metric_id <- spec[[2]]
   panel_title <- spec[[3]]
-  axis_title <- spec[[4]]
+  axis_title <- if (spec[[5]] == "lower") bquote(symbol("\254")~.(spec[[4]])) else bquote(.(spec[[4]])~symbol("\256"))
   panel_data <- simulation |>
     filter(metric == metric_id, method_id %in% simulation_method_ids) |>
     group_by(method_id, method_label) |>
@@ -316,12 +316,13 @@ make_identity_scatter <- function(panel_data, panel_id, title, kind, stem) {
         aes(qc_cv, residual_run_order_gam_deviance_percent,
             label = method_label, colour = method_label),
         size = 3.2, seed = 2026, max.overlaps = Inf, force = 1.2,
-        nudge_x = ifelse(panel_data$method_id == "raw" & panel_id == "B", .8, 0),
-        nudge_y = ifelse(panel_data$method_id == "raw" & panel_id == "B", .65, 0),
+        nudge_x = ifelse(panel_data$method_id == "raw" & panel_id == "C", .8, 0),
+        nudge_y = ifelse(panel_data$method_id == "raw" & panel_id == "C", .65, 0),
         min.segment.length = 0, box.padding = 0.16, point.padding = 0.12,
         segment.size = line_width, show.legend = FALSE
       ) +
-      labs(x = "Held-out QC CV (%)", y = "Residual run-order\ndrift (%)")
+      labs(x = if (panel_id == "C") expression(symbol("\254")~"Held-out NIST1950 CV (%)") else expression(symbol("\254")~"Held-out QC CV (%)"),
+           y = expression(symbol("\254")~"Residual drift (%)"))
   } else {
     base <- ggplot(panel_data)
     plot <- add_xy_se(
@@ -334,7 +335,7 @@ make_identity_scatter <- function(panel_data, panel_id, title, kind, stem) {
             fill = method_label),
         size = 2.2, shape = 21, colour = "white", stroke = point_stroke
       ) +
-      (if (panel_id == "C") {
+      (if (panel_id == "B") {
         # Five corrected methods cluster near zero batch R2. Direct labels are
         # deliberately separated, with leaders linking every label to its point.
         label_data <- panel_data |>
@@ -364,9 +365,9 @@ make_identity_scatter <- function(panel_data, panel_id, title, kind, stem) {
       }) +
       labs(
         x = if (unique(as.character(panel_data$dataset_label)) == "Clinical FIA-MS")
-          expression("Plate association, weighted-PC "*R^2*" (%)") else
-          expression("Batch association, weighted-PC "*R^2*" (%)"),
-        y = "Replicate ICC(A,1)"
+          expression(symbol("\254")~"Plate-associated variance (%)") else
+          expression(symbol("\254")~"Batch-associated variance (%)"),
+        y = expression("Replicate ICC(A,1)"~symbol("\256"))
       )
   }
 
@@ -391,14 +392,14 @@ make_identity_scatter(
   "F3A_batchcorr_qc_cv_vs_run_order_deviance"
 )
 make_identity_scatter(
-  filter(identity, dataset_key == "clinical_fiams"), "B",
+  filter(identity, dataset_key == "clinical_fiams"), "C",
   "Clinical: QC precision", "qcv_gam",
-  "F3B_clinical_qc_cv_vs_run_order_deviance"
+  "F3C_clinical_qc_cv_vs_run_order_deviance"
 )
 make_identity_scatter(
-  filter(identity, dataset_key == "batchcorr_set1"), "C",
+  filter(identity, dataset_key == "batchcorr_set1"), "B",
   "BatchCorr: batch vs ICC", "batch_icc",
-  "F3C_batchcorr_batch_variance_vs_replicate_icc"
+  "F3B_batchcorr_batch_variance_vs_replicate_icc"
 )
 make_identity_scatter(
   filter(identity, dataset_key == "clinical_fiams"), "D",
@@ -549,8 +550,8 @@ for (spec in public_specs) {
     coord_cartesian(clip = "off") +
     labs(
       title = paste(spec[[1]], spec[[3]]),
-      x = expression("Batch association, weighted-PC "*R^2*" (%)"),
-      y = expression(atop("Group association,", "weighted-PC "*R^2*" (%)"))
+      x = expression(symbol("\254")~"Batch-associated variance (%)"),
+      y = if (spec[[2]] == "mtbls79") "Species-associated\nvariance (%)" else "Group-associated\nvariance (%)"
     ) +
     theme_panel(9.4) +
     theme(legend.position = "none", plot.margin = margin(5, 4, 3, 4))

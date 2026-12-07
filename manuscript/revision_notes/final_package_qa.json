@@ -1,16 +1,16 @@
 {
   "main": {
     "pages": 7,
-    "pdf_sha256": "0dae79bfb29db6761ce555ecf564f3a73834192a9fd6519be5253b50d94c56b9",
-    "source_sha256": "207e544d0289fbe062c5d649dc70bba8acb596886f21233043f8a75097913e41",
+    "pdf_sha256": "994a5ca82b78f2bd62e4365afc69514b4787c86f3754bd3268863dc5565734d6",
+    "source_sha256": "39111022c56e6bc8ae6f3321e57730fd04c6cae32f6a2ca389ea68b0ce9c6779",
     "out_of_page_characters": [],
     "unresolved_errors": [],
     "overfull_boxes": []
   },
   "supplementary": {
-    "pages": 48,
-    "pdf_sha256": "98945df5e52ecb9a567c575f8ca4a543abaa0a5235ebdcbb7756ee70a0735204",
-    "source_sha256": "e2835becbd6d54b396a1654985c853d10317dacaaa880ad54a16936cc27dd715",
+    "pages": 49,
+    "pdf_sha256": "3f6dae826ff03c8fd632b810241cd95458e639430248a26c297680ffa040de55",
+    "source_sha256": "7fc150bc798eaa8a6201b6e4e48ed100a36615c09ad314756f2df79fc445ff1f",
     "out_of_page_characters": [],
     "unresolved_errors": [],
     "overfull_boxes": []

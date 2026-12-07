@@ -271,7 +271,7 @@ def baselines():
                "injections with the same intensity, acquisition-order and batch information as WiNN; the study-only "
                "ANCOVA additionally uses reference identities to choose fitting observations. (A) Ten-seed clean-truth "
                "endpoints; WiNN advantages are comparator minus WiNN for RMSE and WiNN minus comparator otherwise, "
-               "with 95\\% $t_9$ intervals, and WiNN improved every endpoint in every seed. (B) Held-out reference CV, "
+               "with 95\\% confidence intervals for the mean paired change across ten seeds, and WiNN improved every endpoint in every seed. (B) Held-out reference CV, "
                "categorical batch weighted-PC $R^2$ among study injections and negative extrapolations floored at zero. "
                "(C) Through-origin slope, sign agreement and Pearson correlation of corrected against raw feature "
                "effects, median leave-one-batch-out effect correlation and BH-significant feature counts. LOBO Pearson "

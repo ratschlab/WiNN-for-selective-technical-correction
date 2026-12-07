@@ -4,7 +4,7 @@ These analyses add diagnostics without changing WiNN, its parameters, the simula
 
 ## Paired simulation gate comparison
 
-`Rscript scripts/final_review_gating_matching/plot_paired_gate.R` reads the ten archived simulation seeds and computes each forced-policy RMSE minus selective/selective RMSE within each seed. Before pairing, the script requires exactly SIM01–SIM10 for each of the four unique policies and finite RMSE values; invalid or missing rows stop execution. Figure 2A shows all paired differences, zero, their mean and a two-sided 95% Student t interval (9 degrees of freedom). These are intervals over simulation realizations, not independent features. Results are under `generated/final_review_gating_matching/paired_gate_rmse*.csv`. The mean relative improvement for forced drift uses its unrounded mean RMSE as denominator (0.576%). Marginal policy summaries remain available in Supplement Figure S2.
+`Rscript scripts/final_review_gating_matching/plot_paired_gate.R` reads the ten archived simulation seeds and computes each forced-policy RMSE minus selective/selective RMSE within each seed. Before pairing, the script requires exactly SIM01–SIM10 for each of the four unique policies and positive finite RMSE values. Figure 2A shows the percentage reduction for each seed, calculated as 100 times (forced RMSE minus selective RMSE) divided by forced RMSE. Diamonds show means of the ten percentages and bars show two-sided 95% confidence intervals across seeds using a Student t distribution with nine degrees of freedom. The paired RMSE differences and percentage summaries are in `generated/final_review_gating_matching/paired_gate_rmse*.csv`. Marginal policy summaries remain available in Supplement Figure S2.
 
 ## Technical-null perturbation
 

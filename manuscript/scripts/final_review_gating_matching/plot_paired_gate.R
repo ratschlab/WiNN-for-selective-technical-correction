@@ -6,7 +6,7 @@ plot_paired_gate <- function(root) {
   expected_policies <- c('G_SS','G_AS','G_SA','G_AA')
   stopifnot(nrow(x)==40L, !anyDuplicated(x[c('seed_id','method_id')]),
     setequal(unique(x$method_id),expected_policies),
-    all(x$metric=='truth_log1p_rmse'), all(is.finite(x$value)), all(x$value>=0),
+    all(x$metric=='truth_log1p_rmse'), all(is.finite(x$value)), all(x$value>0),
     all(vapply(expected_policies,function(policy) {
       identical(sort(x$seed_id[x$method_id==policy]),expected_seeds)
     },logical(1))))
@@ -16,24 +16,29 @@ plot_paired_gate <- function(root) {
   stopifnot(nrow(z)==30L, all(is.finite(z$selective_rmse)),
     all(table(z$method_id)==10L))
   z$paired_difference <- z$value-z$selective_rmse
+  z$percent_reduction <- 100 * z$paired_difference / z$value
   z$policy <- factor(z$method_id,levels=c('G_AA','G_SA','G_AS'),labels=c('Force both','Force batch','Force drift'))
   summary <- do.call(rbind,lapply(split(z,z$method_id),function(d) {
     n<-nrow(d); m<-mean(d$paired_difference); se<-sd(d$paired_difference)/sqrt(n)
+    pct <- mean(d$percent_reduction)
+    pct_margin <- qt(.975, n - 1) * sd(d$percent_reduction) / sqrt(n)
     data.frame(method_id=d$method_id[1],policy=d$policy[1],n=n,mean_difference=m,
       se=se,ci_lower=m-qt(.975,n-1)*se,ci_upper=m+qt(.975,n-1)*se,
-      all_positive=all(d$paired_difference>0),relative_improvement_percent=100*m/mean(d$value))
+      all_positive=all(d$paired_difference>0),relative_improvement_percent=100*m/mean(d$value),
+      mean_percent_reduction=pct, percent_ci_lower=pct-pct_margin, percent_ci_upper=pct+pct_margin)
   }))
   summary$policy<-factor(summary$policy,levels=levels(z$policy))
   suppressPackageStartupMessages(library(ggplot2))
-  p<-ggplot(z,aes(1000*paired_difference,policy))+
+  p<-ggplot(z,aes(percent_reduction,policy))+
     geom_vline(xintercept=0,linetype='dashed',colour='#657080',linewidth=.3)+
     geom_point(position=position_jitter(width=0,height=.08,seed=2026),colour=winn_colour,size=1.3,alpha=.7)+
-    geom_segment(data=summary,aes(x=1000*ci_lower,xend=1000*ci_upper,y=policy,yend=policy),inherit.aes=FALSE,linewidth=.45,colour='#172033')+
-    geom_point(data=summary,aes(x=1000*mean_difference,y=policy),inherit.aes=FALSE,shape=23,fill=winn_colour,colour='#172033',size=2.3,stroke=.3)+
+    geom_segment(data=summary,aes(x=percent_ci_lower,xend=percent_ci_upper,y=policy,yend=policy),inherit.aes=FALSE,linewidth=.45,colour='#172033')+
+    geom_point(data=summary,aes(x=mean_percent_reduction,y=policy),inherit.aes=FALSE,shape=23,fill=winn_colour,colour='#172033',size=2.3,stroke=.3)+
     scale_x_continuous(expand=expansion(mult=c(.06,.12)))+
-    labs(title='A Paired benefit of selection',x='RMSE difference: forced - selective (x 1000)',y=NULL)+
+    labs(title='A Paired benefit of selection',x=expression("RMSE reduction with selection (%)"~symbol("\256")),y=NULL)+
     theme_classic(base_size=9.5,base_family='sans')+
-    theme(plot.title=element_text(face='bold',size=9.5,colour='#172033'),axis.title=element_text(size=9),
+    theme(plot.title=element_text(face='bold',size=9.5,colour='#172033'),
+      plot.title.position='plot',axis.title=element_text(size=9),
       axis.text=element_text(size=9,colour='#263247'),plot.margin=margin(3,5,3,4))
   list(plot=p,data=z,summary=summary)
 }
@@ -43,7 +48,7 @@ if(sys.nframe()==0L) {
   out<-file.path(root,'generated/final_review_gating_matching');dir.create(out,recursive=TRUE,showWarnings=FALSE)
   write.csv(result$data,file.path(out,'paired_gate_rmse.csv'),row.names=FALSE)
   write.csv(result$summary,file.path(out,'paired_gate_rmse_summary.csv'),row.names=FALSE)
-  write.csv(result$data,file.path(root,'figures/source_data/F2A_selective_forced_truth_rmse.csv'),row.names=FALSE)
+  readr::write_csv(result$data,file.path(root,'figures/source_data/F2A_selective_forced_truth_rmse.csv'),na='')
   ggplot2::ggsave(file.path(root,'figures/main_panels/F2A_selective_forced_truth_rmse.pdf'),result$plot,width=85,height=50,units='mm',device=grDevices::pdf,useDingbats=FALSE)
   print(result$summary)
 }

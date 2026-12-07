@@ -164,6 +164,9 @@ def validate():
     # cites it. The later commit supplies both documents together.
     documents = [(MANUSCRIPT / name).is_file() for name in ['main.tex', 'supplementary.tex']]
     require(documents[0] == documents[1], 'Main and supplementary source must be released together')
+    if all(documents):
+        subprocess.run([sys.executable, str(MANUSCRIPT / 'revision_notes/audit_main_text_claims.py')], check=True)
+        subprocess.run([sys.executable, str(MANUSCRIPT / 'revision_notes/audit_new_claims.py'), '--check-only'], check=True)
     require(not (ROOT / 'results/final/figures').exists(), 'Stale previous-release figure tree remains')
 
 validate()

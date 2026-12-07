@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check new manuscript numbers directly against bundled exact CSV evidence."""
+import argparse
 import csv
 import gzip
 import hashlib
@@ -11,6 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NOTES = ROOT / "revision_notes"
 VALIDATION = ROOT / "generated/review_validation"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--check-only", action="store_true", help="Validate without rewriting the saved audit and provenance CSVs.")
+args = parser.parse_args()
 checks = []
 sources = set()
 texts = {}
@@ -61,7 +65,7 @@ for n in (20, 50, 100, 200):
         "We tested whether WiNN selects features", f"{float(r['fwer'])*100:.1f}\\%", calibration_path, r['fwer'])
     for field in ("fwer", "fwer_lower", "fwer_upper"):
         digits = 3 if field == "fwer" else 4
-        check_token(f"Alternative null n={n} {field}", "supplementary.tex", "The paired null comparison reuses",
+        check_token(f"Alternative null n={n} {field}", "supplementary.tex", "The paired null comparison uses",
             f"{float(r[field]):.{digits}f}", calibration_path, r[field])
 for rho in (0, 0.6):
     for algorithm in ("asymptotic_BH", "permutation_maxT"):
@@ -85,11 +89,19 @@ for scenario in ("rare_subgroup", "broad_coordinated"):
             f"{float(r['median_recovery_ratio']):.3f}", VALIDATION / "preparation_biology_summary.csv", r["median_recovery_ratio"])
 
 retrieval = read_csv(VALIDATION / "frozen_identity_retrieval_estimates.csv")
-for dataset, anchor in (("batchcorr_set1", "BatchCorr tested whether"), ("clinical_fiams", "The internal clinical FIA-MS cohort provided")):
+main_table_path = ROOT / "generated/main_matching_table.tex"
+main_table = text(main_table_path).splitlines()
+assert r"\input{generated/main_matching_table.tex}" in text(ROOT / "main.tex")
+for dataset, column in (("batchcorr_set1", 1), ("clinical_fiams", 2)):
     for method in ("raw", "winn_fixed_no_qc"):
         r = one(retrieval, dataset=dataset, metric="cross_batch_top1_accuracy", method_id=method)
-        check_token(f"Query-weighted retrieval {dataset} {method}", "main.tex", anchor,
-            f"{float(r['point_estimate'])*100:.1f}\\%", VALIDATION / "frozen_identity_retrieval_estimates.csv", r["point_estimate"])
+        label = {"raw": "Raw", "winn_fixed_no_qc": "WiNN"}[method]
+        displayed = [line.split(" & ") for line in main_table if line.startswith(label + " & ")]
+        expected = f"{float(r['point_estimate'])*100:.1f}"
+        assert len(displayed) == 1
+        checks.append(dict(claim=f"Query-weighted retrieval {dataset} {method}", target="generated/main_matching_table.tex",
+            expected_display=expected, source="generated/review_validation/frozen_identity_retrieval_estimates.csv",
+            source_value=r["point_estimate"], passed=displayed[0][column].split()[0] == expected))
         check_token(f"Supplement retrieval {dataset} {method}", "supplementary.tex", "Repeated samples in BatchCorr",
             f"{float(r['point_estimate']):.4f}", VALIDATION / "frozen_identity_retrieval_estimates.csv", r["point_estimate"])
 
@@ -121,7 +133,7 @@ for dataset, endpoint in (("mtbls79","cow_vs_sheep"), ("waveica","biological_gro
     r = one(effects, dataset_key=dataset, endpoint=endpoint, method_id="winn_fixed_no_qc")
     for field in ("slope_through_origin_vs_raw", "sign_concordance_vs_raw"):
         check_token(f"Main fixed-WiNN feature effects {dataset} {endpoint} {field}", "main.tex",
-            "We compared biological effects for the same features", f"{float(r[field]):.3f}", VALIDATION / "paired_feature_effects_descriptive.csv", r[field])
+            "Through-origin slopes", f"{float(r[field]):.3f}", VALIDATION / "paired_feature_effects_descriptive.csv", r[field])
 
 # Independently recompute S6 null tails from all 225,000 frozen counts.
 distribution_path = ROOT / "generated/revision_panel_inputs/permutation_null.csv.gz"
@@ -170,19 +182,20 @@ for r in read_csv(rfsc_empirical_path):
     checks.append(dict(claim="S26 completed RFSC row " + r["dataset_key"], target=str(table_path.relative_to(ROOT)),
         expected_display=expected, source=str(rfsc_empirical_path.relative_to(ROOT)), source_value="precision and retained-feature summaries", passed=expected in row[0]))
 
-with (NOTES / "new_claims_numerical_audit.csv").open("w", newline="") as handle:
-    writer=csv.DictWriter(handle, fieldnames=list(checks[0])); writer.writeheader(); writer.writerows(checks)
+if not args.check_only:
+    with (NOTES / "new_claims_numerical_audit.csv").open("w", newline="") as handle:
+        writer=csv.DictWriter(handle, fieldnames=list(checks[0])); writer.writeheader(); writer.writerows(checks)
 
-timestamp = datetime.now(timezone.utc).isoformat()
-sources.update(ROOT.glob("scripts/targeted_validation/**/*.R"))
-sources.add(ROOT / "scripts/generate_revision_s6_panels.R")
-sources.add(Path(__file__).resolve())
-manifest=[]
-for path in sorted(sources):
-    raw=path.read_bytes()
-    manifest.append(dict(path=str(path.relative_to(ROOT)), sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw), audit_utc=timestamp))
-with (NOTES / "new_claims_source_hashes.csv").open("w", newline="") as handle:
-    writer=csv.DictWriter(handle, fieldnames=list(manifest[0])); writer.writeheader(); writer.writerows(manifest)
+    timestamp = datetime.now(timezone.utc).isoformat()
+    sources.update(ROOT.glob("scripts/targeted_validation/**/*.R"))
+    sources.add(ROOT / "scripts/generate_revision_s6_panels.R")
+    sources.add(Path(__file__).resolve())
+    manifest=[]
+    for path in sorted(sources):
+        raw=path.read_bytes()
+        manifest.append(dict(path=str(path.relative_to(ROOT)), sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw), audit_utc=timestamp))
+    with (NOTES / "new_claims_source_hashes.csv").open("w", newline="") as handle:
+        writer=csv.DictWriter(handle, fieldnames=list(manifest[0])); writer.writeheader(); writer.writerows(manifest)
 failed=[r for r in checks if not r["passed"]]
 for r in failed:
     print("FAILED:", r["claim"], "expected", r["expected_display"])

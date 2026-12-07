@@ -46,7 +46,7 @@ config-manifest:
 	$(R) analysis/write_config_manifest.R
 
 report:
-	$(R) manuscript/scripts/generate_overview_figure.R
+	# Figure 1 is original artwork supplied with the manuscript.
 	$(R) manuscript/scripts/generate_revision_ablation_panels.R
 	$(R) manuscript/scripts/generate_review_fold_panels.R
 	$(R) manuscript/scripts/generate_revision_main_panels.R

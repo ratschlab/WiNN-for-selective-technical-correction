@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,13 +35,23 @@ assert sha(canonical) == provenance['canonical_fold_source_sha256']
 assert sha(ROOT / 'figures/F1_winn_overview.pdf') == \
     '304cbd3148f570c06947c2b973c91ca831f416b8ad36fa2fc5755e28f72bf355', \
     "Figure 1 differs from the author's protected handmade artwork"
-# Preserve confounding panels/data and all non-QC-RFSC truth results.
+# The December figure revision changed typography and axis labels in E/F.
+# Fix the reviewed rendering independently of the two PDF metadata timestamps.
+panel_hashes = {
+    'figures/main_panels/F2E_median_attenuation_ratio_clean_responsive.pdf': '7ca9439f0ec41f937e9d269a5360176243e75caa309bdff9c3bfd50701552864',
+    'figures/main_panels/F2F_empirical_fdr.pdf': '8c1744d8ce8cdeff46b84e4fc090d5e2795c394e98ae45587e4975c5dee0af4a',
+}
+for name, digest in panel_hashes.items():
+    payload, count = re.subn(rb'/(?:CreationDate|ModDate)\s*\([^)]*\)', b'', (ROOT / name).read_bytes())
+    assert count == 2 and hashlib.sha256(payload).hexdigest() == digest, name
+# The exact original numerical data and all non-QC-RFSC truth results remain protected.
 protected = json.loads((ROOT / 'revision_notes/final_review_20261122/protected_figure2.json').read_text())
 for name, digest in protected['files'].items():
-    assert sha(ROOT / name) == digest, name
+    if name not in panel_hashes:
+        assert sha(ROOT / name) == digest, name
 for name, expected_rows in protected['non_rfsc_rows'].items():
     current_rows = [r for r in read(ROOT/name) if r['method_id']!='qc_rfsc']
     assert current_rows == expected_rows, name
 for row in provenance['updated_s7_files']:
     assert sha(ROOT / row['path']) == row['sha256'], row['path']
-print('PASS: handmade Figure 1 preserved; all 408 S7 fold rows and intervals match WiNN 0.1.6; Figure 2E--F and non-QC-RFSC truth results unchanged.')
+print('PASS: handmade Figure 1 preserved; all 408 S7 fold rows and intervals match WiNN 0.1.6; Figure 2E--F rendering matches the reviewed revision; original E--F data and non-QC-RFSC truth results verified.')

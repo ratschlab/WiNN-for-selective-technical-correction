@@ -11,7 +11,7 @@ plot_figure2_confounding <- function(root) {
     theme(axis.line=element_line(colour='#596273',linewidth=.16),
       axis.ticks=element_line(colour='#596273',linewidth=.16),
       panel.grid.major=element_line(colour='#E2E7ED',linewidth=.16),
-      plot.title=element_text(colour='#172033',size=9.5),plot.title.position='plot',
+      plot.title=element_text(face='bold',colour='#172033',size=9.5),plot.title.position='plot',
       axis.title=element_text(size=9.3),axis.text=element_text(size=9),
       legend.text=element_text(size=9),legend.title=element_blank(),
       legend.position='bottom',legend.key.width=grid::unit(5,'mm'),
@@ -26,11 +26,12 @@ plot_figure2_confounding <- function(root) {
     scale_x_continuous(breaks=c(0,50,100),expand=expansion(mult=x_expand))+
     labs(x='Alignment strength (%)',shape=NULL,linetype=NULL)+base
   e <- x[x$metric=='effect_recovery',]
-  pe <- points(e)+scale_y_continuous(limits=c(min(0,min(e$lower)),max(1,max(e$upper))),breaks=c(0,.25,.5,.75,1),expand=expansion(mult=c(.02,.03)))+labs(title='E WiNN: retained group contrast',y='Effect recovery')+
+  pe <- points(e)+scale_y_continuous(limits=c(min(0,min(e$lower)),max(1,max(e$upper))),breaks=c(0,.25,.5,.75,1),expand=expansion(mult=c(.02,.03)))+labs(title='E WiNN: retained group contrast',y='Ratio (target = 1)')+
     geom_hline(yintercept=1,colour='grey65',linewidth=.16,linetype='dotted')
   f <- x[x$metric %in% c('true_positive_rate','empirical_fdr'),]
   f$endpoint_label <- factor(f$metric,levels=c('true_positive_rate','empirical_fdr'),labels=c('Sensitivity','FDR'))
-  pf <- points(f,c(.05,.15))+facet_wrap(~endpoint_label,nrow=1,scales="free_y")+labs(title='F WiNN: detection and false discoveries',y='Rate')+
+  pf <- points(f,c(.05,.15))+facet_wrap(~endpoint_label,nrow=1,scales="free_y",
+    labeller=as_labeller(c(Sensitivity='Sensitivity~symbol("\\255")', FDR='FDR~symbol("\\257")'), default=label_parsed))+labs(title='F WiNN: detection and false discoveries',y='Rate')+
     scale_y_continuous(expand=expansion(mult=c(.04,.07)))+
     geom_blank(data=data.frame(endpoint_label=factor(c('Sensitivity','Sensitivity','FDR'),levels=c('Sensitivity','FDR')),y=c(0,1,0)),aes(y=y),inherit.aes=FALSE)+
     geom_hline(data=data.frame(endpoint_label=factor('FDR',levels=c('Sensitivity','FDR')),y=.05),

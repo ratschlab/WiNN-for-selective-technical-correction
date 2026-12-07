@@ -78,6 +78,26 @@ def assemble_page(writer, rows):
     return width / MM, height / MM
 
 
+def assemble_atlas(paths):
+    """Combine the four main figures and the ordered supplementary figure PDFs."""
+    main_names = ["F1_winn_overview.pdf", "F2_simulation.pdf", "F3_replicates.pdf", "F4_biological_structure.pdf"]
+    main_paths = [ROOT / "figures" / name for name in main_names]
+    if not all(path.is_file() for path in main_paths):
+        return
+    atlas = PdfWriter()
+    for n, path in enumerate(main_paths, 1):
+        atlas.append(path, outline_item=f"Figure {n}")
+    for n, path in enumerate(paths, 1):
+        atlas.append(path, outline_item=f"Figure S{n}")
+    atlas.add_metadata({"/Title": "WiNN: main and supplementary figures", "/Creator": "assemble_supplementary_figures.py"})
+    atlas_path = ROOT / "figures/WiNN_figures.pdf"
+    atlas.write(atlas_path)
+    check = PdfReader(atlas_path)
+    assert len(check.outline) == 15
+    assert len(check.pages) == sum(len(PdfReader(path).pages) for path in main_paths + paths)
+    print(f"{atlas_path.relative_to(ROOT)}: {len(check.pages)} pages; 15 figure bookmarks")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--figure", action="append", choices=[f"S{n}" for n in range(1, 12)],
@@ -115,21 +135,7 @@ def main():
     bundle.write(bundle_path)
     assert len(PdfReader(bundle_path).pages) == sum(len(pages) for pages in layouts.values())
     print(f"{bundle_path.relative_to(ROOT)}: {len(bundle.pages)} pages")
-    main_names = ["F1_winn_overview.pdf", "F2_simulation.pdf", "F3_replicates.pdf", "F4_biological_structure.pdf"]
-    main_paths = [ROOT / "figures" / name for name in main_names]
-    if all(path.exists() for path in main_paths):
-        atlas = PdfWriter()
-        for n, path in enumerate(main_paths, 1):
-            atlas.append(path, outline_item=f"Figure {n}")
-        for n, path in enumerate(paths, 1):
-            atlas.append(path, outline_item=f"Figure S{n}")
-        atlas.add_metadata({"/Title": "WiNN: main and supplementary figures", "/Creator": "assemble_supplementary_figures.py"})
-        atlas_path = ROOT / "figures/WiNN_figures.pdf"
-        atlas.write(atlas_path)
-        check = PdfReader(atlas_path)
-        assert len(check.outline) == 15
-        assert len(check.pages) == sum(len(PdfReader(path).pages) for path in main_paths + paths)
-        print(f"{atlas_path.relative_to(ROOT)}: {len(check.pages)} pages; 15 figure bookmarks")
+    assemble_atlas(paths)
 
 
 if __name__ == "__main__":
